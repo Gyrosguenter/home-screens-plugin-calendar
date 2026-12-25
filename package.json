@@ -1,6 +1,6 @@
 {
   "name": "hs-plugin-calendar-month",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "Home Screens plugin: month-grid calendar with spanning event bars",
   "license": "MIT",
   "scripts": {

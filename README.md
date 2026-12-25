@@ -1,6 +1,6 @@
 # Monatskalender · Month Calendar
 
-**[Deutsch](#deutsch) · [English](#english)** · Plugin für / for [Home Screens](https://github.com/home-screens/home-screens) · v0.1.1
+**[Deutsch](#deutsch) · [English](#english)** · Plugin für / for [Home Screens](https://github.com/home-screens/home-screens) · v0.1.2
 
 <p align="center"><img src="docs/screenshot.png" alt="Month Calendar" width="420"></p>
 
@@ -116,7 +116,7 @@ The module reads events only from your own Home Screens server (`/api/calendar`,
 
 ## Technik / Technical notes
 
-- **ID / Manifest:** `calendar-month` – Version 0.1.1, License MIT
+- **ID / Manifest:** `calendar-month` – Version 0.1.2, License MIT
 - Bauen / Build: `npm install && npm run build && npm test`
 - Release-Archiv für die Installation / Release archive used for installation: `calendar-month.tar.gz` (enthält / contains `calendar-month/manifest.json` + `calendar-month/dist/bundle.js`)
 - Teil eines privaten Heim-Projekts (Magic-Mirror-Ersatz); als eigenes öffentliches Repo geführt, damit die Installations-URL ohne Anmeldung erreichbar ist / Part of a private home project (Magic Mirror replacement); kept as its own public repo so the install URL works without login.

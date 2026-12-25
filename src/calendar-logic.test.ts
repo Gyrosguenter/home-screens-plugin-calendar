@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildWeeks, dayDiff, isoWeek, mondayOf, type CalEvent } from './calendar-logic';
+import { buildWeeks, dayDiff, dropDuplicateHolidays, isoWeek, mondayOf, type CalEvent } from './calendar-logic';
 
 const TODAY = new Date(2026, 9, 10, 12, 0); // Samstag, 10.10.2026, KW 41
 
@@ -93,5 +93,26 @@ describe('buildWeeks', () => {
   it('Monatserster trägt den Monatsnamen', () => {
     const weeks = buildWeeks([], new Date(2026, 9, 28), 1, 4);
     expect(weeks[0].days.find((d) => d.dayNumber === 1)?.monthLabel).toBe('Nov');
+  });
+});
+
+describe('dropDuplicateHolidays', () => {
+  const ev = (id: string, title: string, start: string, extra: Partial<CalEvent> = {}): CalEvent => ({ id, title, start, end: '', allDay: true, ...extra });
+  it('behält vom doppelten Feiertag nur den des Hubs', () => {
+    const out = dropDuplicateHolidays([
+      ev('eigen', 'Neujahr ', '2027-01-01'),
+      ev('hub', 'Neujahr', '2027-01-01', { kind: 'holiday' }),
+      ev('anderer Tag', 'Neujahr', '2028-01-01'),
+    ]);
+    expect(out.map((e) => e.id)).toEqual(['hub', 'anderer Tag']);
+  });
+  it('lässt gleichnamige Termine mehrerer Personen und Termine mit Uhrzeit stehen', () => {
+    const events = [
+      ev('a', 'Urlaub', '2027-01-01'),
+      ev('b', 'Urlaub', '2027-01-01'),
+      ev('c', 'Neujahr', '2027-01-01T10:00:00.000Z', { allDay: false }),
+      ev('hub', 'Neujahr', '2027-01-01', { kind: 'holiday' }),
+    ];
+    expect(dropDuplicateHolidays(events)).toHaveLength(4);
   });
 });

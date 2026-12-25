@@ -115,12 +115,22 @@ function toSpan(event: CalEvent): Span | null {
   return { event, startDate, endDate, isSpan: endDate > startDate, time };
 }
 
+/** Gesetzliche Feiertage liefert der Hub selbst (`kind: "holiday"`). Steht
+ *  derselbe Feiertag auch in einem eigenen Kalender, bleibt nur der des Hubs.
+ *  Andere gleichnamige Termine (z. B. "Urlaub" zweier Personen) sind
+ *  absichtlich nicht betroffen. */
+export function dropDuplicateHolidays(events: CalEvent[]): CalEvent[] {
+  const key = (e: CalEvent) => `${(e.start ?? '').slice(0, 10)}|${(e.title ?? '').trim().toLowerCase()}`;
+  const holidays = new Set(events.filter((e) => e.kind === 'holiday').map(key));
+  return events.filter((e) => e.kind === 'holiday' || !e.allDay || !holidays.has(key(e)));
+}
+
 /** Baut `weeksCount` Wochenzeilen ab der Woche von `today` (Montag zuerst).
  *  Mehrtägige und ganztägige Termine werden zu durchgehenden Balken, die
  *  über mehrere Tage laufen; eintägige Termine mit Uhrzeit zu Chips. Alles
  *  teilt sich `maxLanes` Zeilen je Woche, der Rest wird als "+N" gezählt. */
 export function buildWeeks(events: CalEvent[], today: Date, weeksCount: number, maxLanes: number): Week[] {
-  const spans = events.map(toSpan).filter((s): s is Span => s !== null);
+  const spans = dropDuplicateHolidays(events).map(toSpan).filter((s): s is Span => s !== null);
   const todayStart = startOfDay(today);
   const firstMonday = mondayOf(todayStart);
   const weeks: Week[] = [];
